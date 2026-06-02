@@ -1,0 +1,9 @@
+[2026-05-22 20:41:39] ============================================================
+[2026-05-22 20:41:39] START MAY19 -> FALCOR 100EP QUEUE
+[2026-05-22 20:41:39] repo=/var/tmp/atighedl_repos/Adapted_fvdb_BACKENDOPTIMIZATION
+[2026-05-22 20:41:39] queue_log=/var/tmp/atighedl_runs/may19_then_falcor_100ep_queue_status.log
+[2026-05-22 20:41:39] ============================================================
+[2026-05-22 20:41:39] Refreshing repo before long run.
+[2026-05-22 20:41:41] STEP 1/2: May19 remaining 100ep train + infer + upload.
+[2026-05-24 02:14:29] STEP 1/2 complete.
+[2026-05-24 02:14:29] STEP 2/2: Falcor 100ep train + infer + upload.
