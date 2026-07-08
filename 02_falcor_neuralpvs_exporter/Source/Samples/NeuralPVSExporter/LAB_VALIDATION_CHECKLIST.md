@@ -100,7 +100,7 @@ After Falcor GV export works, run the bridge on the Linux machine:
 
 ```bash
 python3 Source/Samples/NeuralPVSExporter/tools/falcor_bridge_infer.py \
-  --neuralpvs-root /home/atighedl/Adapted_fvdb \
+  --neuralpvs-root /path/to/01_neuralpvs_fvdb_backend \
   --dataset-root /path/to/falcor_dataset/smoke_001 \
   --checkpoint /path/to/checkpoint.pt \
   --backend fvdb \

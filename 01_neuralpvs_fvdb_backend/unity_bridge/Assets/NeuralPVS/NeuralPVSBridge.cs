@@ -10,8 +10,9 @@ public class NeuralPVSBridge : MonoBehaviour
     public bool bridgeEnabled = true;
     public string pythonExecutable = "python";
     public string bridgeScript = "Tools/NeuralPVSBridge/unity_bridge_infer.py";
-    public string neuralPVSRoot = "/Users/danielatighetchi/Desktop/Adapted_fvdb";
+    public string neuralPVSRoot = "";
     public string checkpointPath = "";
+    public bool useExternalPredictionWorker = false;
     public string predictionFolderOverride = "";
 
     public string model = "OACNNsInterleaved";
@@ -77,6 +78,9 @@ public class NeuralPVSBridge : MonoBehaviour
         }
 
         if (runningTask != null || runningViewCell == viewCellIndex)
+            return;
+
+        if (useExternalPredictionWorker)
             return;
 
         if (!File.Exists(gvPath) || string.IsNullOrWhiteSpace(checkpointPath))

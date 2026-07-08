@@ -35,10 +35,12 @@ Activate it:
 conda activate neuralpvs_fvdb
 ```
 
-Run the all-model validation sweep:
+Run the all-model validation sweep on a GV/PVV dataset:
 
 ```bash
-bash scripts/run_validation.sh --save-json results/fvdb_validation_summary.json
+bash scripts/run_validation.sh \
+  --dataset-root /path/to/dataset_with_gv_and_pvv \
+  --save-json results/fvdb_validation_summary.json
 ```
 
 ## Main Documents
@@ -59,13 +61,18 @@ The training code expects datasets in the form:
       pvv/
 ```
 
-For the current real-data validation, the repo also includes a Viking test dataset under:
+The validation scripts used during development were run on a Unity-generated
+Viking test dataset with this layout:
 
 ```text
 data_for_test/viking/r30/
   gv/
   pvv/
 ```
+
+That dataset is not committed to this submission repository. To reproduce the
+validation sweep, generate or copy a GV/PVV dataset and pass its path with
+`--dataset-root`.
 
 ## Validation Scripts
 
@@ -77,18 +84,26 @@ data_for_test/viking/r30/
 
 ## Visual Result
 
-After activating the `neuralpvs_fvdb` environment, open the existing Viking fVDB visual inference result with:
+After activating the `neuralpvs_fvdb` environment, visual inference results can
+be opened with:
 
 ```bash
+DATASET_PATH=/path/to/dataset \
+EXP_PATH=/path/to/inference_output \
 bash scripts/view_fvdb_visual_result.sh 0
 ```
 
-This uses the original Open3D visualization path and compares the Viking GV, Unity ground-truth PVV, and fVDB predicted PVV for the selected sample id.
+This uses the original Open3D visualization path and compares the GV, ground-truth
+PVV, and fVDB predicted PVV for the selected sample id. It requires an existing
+dataset and inference output; those large generated files are not committed here.
 
 For a non-interactive PNG summary that works without the Open3D GUI, run:
 
 ```bash
-python scripts/save_fvdb_visual_result.py --id 0
+python scripts/save_fvdb_visual_result.py \
+  --dataset-path /path/to/dataset \
+  --exp-path /path/to/inference_output \
+  --id 0
 ```
 
 This writes a side-by-side max-projection image to `results/visuals/`.
@@ -118,7 +133,9 @@ ground-truth rendering.
 
 ![Sponza r30 d16 GT/fVDB/spconv paper comparison](assets/readme_results/sponza_r30_d16_paper_gt_fvdb_spconv.png)
 
-Individual Sponza overlay and mask images are stored in `assets/readme_results/sponza_paper_comparisons/`.
+The compact paper comparison figures are committed above. The individual overlay
+and mask frames were generated artifacts and are not part of the lightweight
+submission snapshot.
 
 ### Viking Frame Similarity Comparison
 
@@ -137,7 +154,7 @@ unity_bridge/
 ```
 
 That folder contains the Unity `NeuralPVSBridge.cs` component, the modified
-`PVSCameraController.cs` with `GenerateGVAndRenderNeuralPVV` mode, and the
-Python `unity_bridge_infer.py` script that predicts one PVV from one
-Unity-generated GV file.
-
+`PVSCameraController.cs` with `GenerateGVAndRenderNeuralPVV` mode, the one-shot
+Python `unity_bridge_infer.py` script, and `live_demo_worker.py`, the
+long-running worker used by the live-demo setup. It is a compact bridge bundle,
+not a complete Unity project snapshot.

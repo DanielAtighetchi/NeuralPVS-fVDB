@@ -63,7 +63,7 @@ After GV export, run the bridge script on the Linux machine that has the fVDB ba
 
 ```bash
 python3 Source/Samples/NeuralPVSExporter/tools/falcor_bridge_infer.py \
-  --neuralpvs-root /home/atighedl/Adapted_fvdb \
+  --neuralpvs-root /path/to/01_neuralpvs_fvdb_backend \
   --dataset-root /path/to/falcor_dataset/synth_001 \
   --checkpoint /path/to/checkpoint.pt \
   --backend fvdb \

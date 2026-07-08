@@ -2,7 +2,10 @@
 
 This document describes the Python environment that was used to validate the `fvdb` migration in this repo.
 
-It is written for a fresh clone and focuses on reproducing the current `fvdb` model tests, including the real-data Viking validation.
+It is written for a fresh clone and focuses on reproducing the current `fvdb`
+model tests. The real-data examples use the Viking dataset layout from the
+development run, but the dataset itself is not committed to this lightweight
+submission snapshot.
 
 ## Validated Stack
 
@@ -21,17 +24,19 @@ Suggested conda environment name:
 If you want one command for setup and one for validation, use the checked-in scripts:
 
 ```bash
-cd Adapted_fvdb
+cd 01_neuralpvs_fvdb_backend
 bash scripts/setup_conda_fvdb.sh neuralpvs_fvdb
 conda activate neuralpvs_fvdb
-bash scripts/run_validation.sh --save-json results/fvdb_validation_summary.json
+bash scripts/run_validation.sh \
+  --dataset-root /path/to/dataset_with_gv_and_pvv \
+  --save-json results/fvdb_validation_summary.json
 ```
 
 Or run both setup and validation in one shot:
 
 ```bash
-cd Adapted_fvdb
-bash scripts/setup_and_validate_fvdb.sh neuralpvs_fvdb
+cd 01_neuralpvs_fvdb_backend
+bash scripts/setup_and_validate_fvdb.sh neuralpvs_fvdb /path/to/dataset_with_gv_and_pvv
 ```
 
 ## 1. Create the Conda Environment
@@ -112,7 +117,7 @@ Notes:
 From the repo root:
 
 ```bash
-cd Adapted_fvdb
+cd 01_neuralpvs_fvdb_backend
 python - <<'PY'
 import torch
 import fvdb
@@ -134,7 +139,7 @@ Expected result:
 ## 5. Sparse Roundtrip Smoke Test
 
 ```bash
-cd Adapted_fvdb
+cd 01_neuralpvs_fvdb_backend
 python - <<'PY'
 import torch
 from utils.tensor import to_sparse, to_dense
@@ -158,7 +163,7 @@ Expected result:
 
 ## 6. Real-Data Dataset Assumption
 
-The real-data validation below assumes that the repo contains the Viking dataset at:
+The real-data validation below assumes that you provide a Viking-style dataset at:
 
 ```text
 data_for_test/viking/r30/
@@ -166,10 +171,10 @@ data_for_test/viking/r30/
   pvv/
 ```
 
-If this folder is not present in the clone, either:
+This folder is not committed to the submission repository. Either:
 
 - generate it from the Unity NeuralPVS repo first, or
-- adjust the dataset root in the commands below
+- adjust the dataset root in the commands below to point at your own GV/PVV data
 
 The current validation assumes:
 
@@ -178,7 +183,7 @@ The current validation assumes:
 ## 7. Viking Dataset Loader Check
 
 ```bash
-cd Adapted_fvdb
+cd 01_neuralpvs_fvdb_backend
 python - <<'PY'
 from modules.dataset import PVSVoxelDataset
 
@@ -206,7 +211,7 @@ The validated Viking dataset used for the current progress report produced:
 ## 8. Real-Data Forward Sweep Across All `fvdb` Models
 
 ```bash
-cd Adapted_fvdb
+cd 01_neuralpvs_fvdb_backend
 python - <<'PY'
 import argparse
 import torch
@@ -265,7 +270,7 @@ This is the main real-data forward validation sweep used in the current status u
 ## 9. Real-Data Train-Step Sweep Across All `fvdb` Models
 
 ```bash
-cd Adapted_fvdb
+cd 01_neuralpvs_fvdb_backend
 python - <<'PY'
 import argparse
 import torch
@@ -335,7 +340,7 @@ This is the main real-data training-breadth validation sweep used in the current
 If you also want to reproduce a one-epoch `train.py` run on the Viking dataset, first expose it under the dataset layout expected by the training CLI:
 
 ```bash
-cd Adapted_fvdb
+cd 01_neuralpvs_fvdb_backend
 mkdir -p data_for_test/datasets
 ln -s ../viking/r30 data_for_test/datasets/viking_r30
 ```
@@ -343,7 +348,7 @@ ln -s ../viking/r30 data_for_test/datasets/viking_r30
 Then run:
 
 ```bash
-cd Adapted_fvdb
+cd 01_neuralpvs_fvdb_backend
 python train.py \
   --root data_for_test \
   --dataset_name viking_r30 \
@@ -357,6 +362,27 @@ python train.py \
   --opt adam \
   --out_dir out \
   --tag viking_realdata_smoke
+```
+
+For a freshly generated dataset that already follows the training layout
+`<root>/datasets/<dataset_name>/gv,pvv`, use the same command shape with your own
+root and dataset name:
+
+```bash
+python train.py \
+  --root /path/to/training_root \
+  --dataset_name my_dataset \
+  --z_size 256 \
+  --test_fraction 0.1 \
+  --model OACNNsInterleaved \
+  --backend fvdb \
+  --model_depth 3 \
+  --batchSz 1 \
+  --nEpochs 100 \
+  --lr 0.0001 \
+  --opt adam \
+  --out_dir out \
+  --tag my_fvdb_run
 ```
 
 ## 11. Related Repo Documents
