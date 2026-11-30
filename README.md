@@ -2,11 +2,17 @@
 
 **Bachelor's thesis | University of Stuttgart — VISUS | 2026**
 
-Author: Daniel Atighetchi · Supervisor: Dr. Shohei Mori
+Author: Daniel Atighetchi · Supervisors: Dr. Shohei Mori and Xiangyu Wang · Examiner: Prof. Dr. Dieter Schmalstieg
 
 This project investigates NVIDIA fVDB as an alternative sparse convolution backend to spconv for NeuralPVS (learned estimation of potentially visible sets). It also develops a Falcor-based dataset generation pipeline and a Unity live-demo bridge for visualizing neural visibility predictions.
 
 **Technologies:** Python, PyTorch, CUDA, NVIDIA fVDB, spconv, C++, Slang, C#, Unity, Falcor.
+
+## Bachelor's thesis
+
+**[Read the full thesis (PDF)](Bachelor-Thesis.pdf)** — 70 pages, completed June 2, 2026.
+
+The thesis covers the original NeuralPVS method, the sparse backend conversion, quantitative evaluation, and the Unity and Falcor rendering integrations.
 
 ## Research and engineering contributions
 
@@ -18,9 +24,23 @@ This project investigates NVIDIA fVDB as an alternative sparse convolution backe
 
 ## Experimental results
 
-The repository includes a [100-epoch experiment summary](01_neuralpvs_fvdb_backend/results/final_all_inference_100ep_complete/final_all_inference_100ep_20260523_221807_nice_summary.md) comparing both backends across five scenes, three view-cell radii and three interleaving configurations. The comparison examines Dice, false-positive and false-negative rates, inference time and peak GPU memory. The results show accuracy and resource trade-offs rather than a universal performance improvement.
+The thesis evaluates 18 trained models (nine configurations per backend), each trained for 100 epochs, on five scenes. Training and inference were performed on an NVIDIA GeForce RTX 4080 SUPER using PyTorch 2.8.0 and CUDA 12.8.
 
-See the [backend README](01_neuralpvs_fvdb_backend/README.md#image-results) for SSIM heatmaps and qualitative comparisons.
+| Benchmark parameter | Configuration |
+| --- | --- |
+| View-cell radii | 30, 60, 90 cm |
+| Interleaving grid sizes | 8, 16, 32 |
+| Voxel resolution | 256 × 256 × 256 |
+| Epochs / batch size / model depth | 100 / 3 / 3 |
+| Evaluation metrics | Dice, false-positive/negative rates, SSIM, GV/FP ratios, inference time, peak GPU memory |
+
+**Key findings:** The fVDB backend produced comparable prediction and rendering quality in most tested configurations. At r30/d16, it matched spconv across the scenes and improved Sponza rendering by reducing false negatives. At larger radii, especially r90/d32, false-negative rates increased. fVDB also required more inference time and peak GPU memory. The migration provides a maintainable alternative backend, not a universal speedup.
+
+[Detailed 100-epoch experiment summary](01_neuralpvs_fvdb_backend/results/final_all_inference_100ep_complete/final_all_inference_100ep_20260523_221807_nice_summary.md).
+
+![Sponza qualitative comparison: fVDB and spconv](01_neuralpvs_fvdb_backend/assets/readme_results/sponza_r30_d16_paper_fvdb_spconv_side_by_side.png)
+
+See the [backend README](01_neuralpvs_fvdb_backend/README.md#image-results) for additional SSIM heatmaps and qualitative comparisons.
 
 ## Code and reproduction
 
@@ -58,10 +78,10 @@ Main contents:
 
 Start here:
 
-- Backend overview: `01_neuralpvs_fvdb_backend/README.md`
-- Environment setup: `01_neuralpvs_fvdb_backend/SETUP_CONDA_FVDB.md`
-- Migration notes: `01_neuralpvs_fvdb_backend/FVDB_MIGRATION_SUMMARY.md`
-- 100-epoch run provenance: `01_neuralpvs_fvdb_backend/REPO_PROVENANCE_100EP.md`
+- Backend overview: [01_neuralpvs_fvdb_backend/README.md](01_neuralpvs_fvdb_backend/README.md)
+- Environment setup: [01_neuralpvs_fvdb_backend/SETUP_CONDA_FVDB.md](01_neuralpvs_fvdb_backend/SETUP_CONDA_FVDB.md)
+- Migration notes: [01_neuralpvs_fvdb_backend/FVDB_MIGRATION_SUMMARY.md](01_neuralpvs_fvdb_backend/FVDB_MIGRATION_SUMMARY.md)
+- 100-epoch run provenance: [01_neuralpvs_fvdb_backend/REPO_PROVENANCE_100EP.md](01_neuralpvs_fvdb_backend/REPO_PROVENANCE_100EP.md)
 
 The backend expects GV/PVV datasets with the usual NeuralPVS layout:
 
@@ -90,11 +110,11 @@ Main contents:
 Start here:
 
 - Exporter overview and build instructions:
-  `02_falcor_neuralpvs_exporter/README.md`
+  [02_falcor_neuralpvs_exporter/README.md](02_falcor_neuralpvs_exporter/README.md)
 - Synthetic scene guide:
-  `02_falcor_neuralpvs_exporter/Source/Samples/NeuralPVSExporter/SYNTHETIC_SCENE_GENERATION.md`
+  [02_falcor_neuralpvs_exporter/Source/Samples/NeuralPVSExporter/SYNTHETIC_SCENE_GENERATION.md](02_falcor_neuralpvs_exporter/Source/Samples/NeuralPVSExporter/SYNTHETIC_SCENE_GENERATION.md)
 - Lab validation checklist:
-  `02_falcor_neuralpvs_exporter/Source/Samples/NeuralPVSExporter/LAB_VALIDATION_CHECKLIST.md`
+  [02_falcor_neuralpvs_exporter/Source/Samples/NeuralPVSExporter/LAB_VALIDATION_CHECKLIST.md](02_falcor_neuralpvs_exporter/Source/Samples/NeuralPVSExporter/LAB_VALIDATION_CHECKLIST.md)
 
 The original upstream Falcor README is preserved as:
 
