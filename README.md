@@ -1,4 +1,28 @@
-# BA-Atighetchi-NeuralPVS-fVDB
+# Benchmarking NeuralPVS with fVDB for Higher Performance and Sustainability
+
+**Bachelor's thesis | University of Stuttgart — VISUS | 2026**
+
+Author: Daniel Atighetchi · Supervisor: Dr. Shohei Mori
+
+This project investigates NVIDIA fVDB as an alternative sparse convolution backend to spconv for NeuralPVS (learned estimation of potentially visible sets). It also develops a Falcor-based dataset generation pipeline and a Unity live-demo bridge for visualizing neural visibility predictions.
+
+**Technologies:** Python, PyTorch, CUDA, NVIDIA fVDB, spconv, C++, Slang, C#, Unity, Falcor.
+
+## Research and engineering contributions
+
+- Migrated sparse tensor handling to fVDB's GridBatch, JaggedTensor and ConvolutionPlan abstractions using a local FvdbTensor wrapper.
+- Ported VNet and OA-CNN sparse blocks, interleaving/deinterleaving, sparse Dice loss and training/inference utilities.
+- Validated six model variants and benchmarked prediction quality, inference latency and peak GPU memory against spconv.
+- Implemented a Falcor exporter for geometry volumes (GV) and potentially visible volumes (PVV), including synthetic scene generation, GPU shaders and inference bridge tooling.
+- Implemented a Unity live-demo bridge to export GV inputs, invoke neural inference and load predicted PVVs.
+
+## Experimental results
+
+The repository includes a [100-epoch experiment summary](01_neuralpvs_fvdb_backend/results/final_all_inference_100ep_complete/final_all_inference_100ep_20260523_221807_nice_summary.md) comparing both backends across five scenes, three view-cell radii and three interleaving configurations. The comparison examines Dice, false-positive and false-negative rates, inference time and peak GPU memory. The results show accuracy and resource trade-offs rather than a universal performance improvement.
+
+See the [backend README](01_neuralpvs_fvdb_backend/README.md#image-results) for SSIM heatmaps and qualitative comparisons.
+
+## Code and reproduction
 
 This repository contains the code submission for the bachelor thesis work on
 adapting NeuralPVS to an fVDB backend and building a Falcor-based data-generation
@@ -135,3 +159,14 @@ they are useful for understanding the thesis experiments.
 from the local packaging step. They are not required as setup instructions; the
 folder READMEs listed above are the intended entry points for reproducing the
 work.
+
+## Acknowledgments and upstream licenses
+
+This thesis extends the original [NeuralPVS project](https://windingwind.github.io/neuralpvs/). Credit for the original NeuralPVS method and implementation belongs to its authors.
+
+- [Original paper: NeuralPVS: Learned Estimation of Potentially Visible Sets](https://arxiv.org/abs/2509.24677)
+- [Original training implementation](https://github.com/windingwind/neuralpvs) — MIT; see the preserved [backend license](01_neuralpvs_fvdb_backend/LICENSE).
+- [Original Unity/rendering implementation](https://github.com/DerThomy/NeuralPVS) — MIT; see the [upstream Unity license notice](01_neuralpvs_fvdb_backend/unity_bridge/LICENSE_NEURALPVS.txt).
+- [NVIDIA Falcor](https://github.com/NVIDIAGameWorks/Falcor) — see the preserved [Falcor license and component notices](02_falcor_neuralpvs_exporter/LICENSE.md).
+
+The upstream licenses apply to their respective components; this acknowledgment does not relicense third-party code or establish rights to separately licensed assets or dependencies.
