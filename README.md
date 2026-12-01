@@ -14,6 +14,8 @@ This project investigates NVIDIA fVDB as an alternative sparse convolution backe
 
 The thesis covers the original NeuralPVS method, the sparse backend conversion, quantitative evaluation, and the Unity and Falcor rendering integrations.
 
+> **Start here:** [Full thesis (PDF)](Bachelor-Thesis.pdf) · [fVDB backend](01_neuralpvs_fvdb_backend/README.md) · [Falcor exporter](02_falcor_neuralpvs_exporter/README.md) · [Unity bridge](01_neuralpvs_fvdb_backend/unity_bridge/README.md)
+
 ## Research and engineering contributions
 
 - Migrated sparse tensor handling to fVDB's GridBatch, JaggedTensor and ConvolutionPlan abstractions using a local FvdbTensor wrapper.
@@ -34,6 +36,19 @@ The thesis evaluates 18 trained models (nine configurations per backend), each t
 | Epochs / batch size / model depth | 100 / 3 / 3 |
 | Evaluation metrics | Dice, false-positive/negative rates, SSIM, GV/FP ratios, inference time, peak GPU memory |
 
+### Selected measured comparison
+
+Sponza, r30/d16 (281 frames; values from the saved final 100-epoch inference summary):
+
+| Metric | fVDB | spconv |
+| --- | ---: | ---: |
+| Dice score (higher is better) | 0.983254 | 0.977341 |
+| False-negative rate (lower is better) | 1.64% | 3.29% |
+| Inference time | 40.070 ms | 18.648 ms |
+| Peak GPU memory | 608.1 MB | 470.4 MB |
+
+This is one configuration, not an aggregate speed or quality claim. The table illustrates the quality/runtime trade-off directly.
+
 **Key findings:** The fVDB backend produced comparable prediction and rendering quality in most tested configurations. At r30/d16, it matched spconv across the scenes and improved Sponza rendering by reducing false negatives. At larger radii, especially r90/d32, false-negative rates increased. fVDB also required more inference time and peak GPU memory. The migration provides a maintainable alternative backend, not a universal speedup.
 
 [Detailed 100-epoch experiment summary](01_neuralpvs_fvdb_backend/results/final_all_inference_100ep_complete/final_all_inference_100ep_20260523_221807_nice_summary.md).
@@ -48,7 +63,7 @@ This repository contains the code submission for the bachelor thesis work on
 adapting NeuralPVS to an fVDB backend and building a Falcor-based data-generation
 pipeline for GV/PVV datasets.
 
-The repository is organized as two self-contained project snapshots:
+The repository is organized as two source-code snapshots with separate build/runtime requirements:
 
 ```text
 01_neuralpvs_fvdb_backend/
@@ -142,11 +157,7 @@ It contains:
 
 This folder is not a full Unity project snapshot. To recreate the live demo,
 copy the bridge files into a compatible Unity NeuralPVS project, provide a
-trained checkpoint, and follow the bridge README:
-
-```text
-01_neuralpvs_fvdb_backend/unity_bridge/README.md
-```
+trained checkpoint, and follow the [Unity bridge README](01_neuralpvs_fvdb_backend/unity_bridge/README.md).
 
 ## Typical Reproduction Flow
 
@@ -157,7 +168,7 @@ trained checkpoint, and follow the bridge README:
 5. Train or run inference with the backend scripts.
 6. Optionally inspect predictions through Falcor rendering or the Unity bridge.
 
-Each project folder contains more detailed setup and run instructions.
+Each project folder contains more detailed setup and run instructions. The fVDB backend requires a compatible NVIDIA CUDA environment; the Falcor exporter has its own build prerequisites (see the exporter guide for Windows and experimental Linux support). This is a research reproduction package, not a standalone CPU-only demo.
 
 ## What Is Not Included
 
@@ -189,4 +200,4 @@ This thesis extends the original [NeuralPVS project](https://windingwind.github.
 - [Original Unity/rendering implementation](https://github.com/DerThomy/NeuralPVS) — MIT; see the [upstream Unity license notice](01_neuralpvs_fvdb_backend/unity_bridge/LICENSE_NEURALPVS.txt).
 - [NVIDIA Falcor](https://github.com/NVIDIAGameWorks/Falcor) — see the preserved [Falcor license and component notices](02_falcor_neuralpvs_exporter/LICENSE.md).
 
-The upstream licenses apply to their respective components; this acknowledgment does not relicense third-party code or establish rights to separately licensed assets or dependencies.
+The upstream licenses apply to their respective components; this acknowledgment does not relicense third-party code or establish rights to separately licensed assets or dependencies. The documented results are retained from the thesis experiments; the full GPU training and rendering pipeline was not independently rerun during the portfolio review. The thesis and university-developed materials remain subject to any applicable publication permissions.
